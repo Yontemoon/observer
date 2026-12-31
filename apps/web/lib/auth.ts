@@ -1,8 +1,8 @@
 import { headers } from "next/headers";
 import { APIError, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { db } from "@repo/db/db";
 import * as schema from "@repo/db/schema";
-import { db } from "./db";
 
 export async function hasOwner() {
   return (await db.$count(schema.users)) > 0;
