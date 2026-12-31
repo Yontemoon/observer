@@ -4,22 +4,19 @@ Collects events and uptime from my projects, and shows them in one dashboard.
 
 ## Run it locally
 
-You need Node 24 or newer, pnpm and Docker.
+You need Node 24 or newer and pnpm. The development database is on Railway: copy
+`DATABASE_PUBLIC_URL` from the Postgres service's variables there.
 
 ```sh
 pnpm install
-cp packages/db/.env.example packages/db/.env
-cp apps/web/.env.example apps/web/.env.local   # then fill in BETTER_AUTH_SECRET
-docker compose up -d --wait                    # Postgres on port 5433
+cp packages/db/.env.example packages/db/.env   # then fill in DATABASE_URL
+cp apps/web/.env.example apps/web/.env.local   # then fill in DATABASE_URL and BETTER_AUTH_SECRET
 pnpm --filter @repo/db db:migrate
 pnpm --filter web dev
 ```
 
 Open http://localhost:3000 and create your account. Sign-up closes after the
 first one, so do this straight away on any public deployment.
-
-To start again with an empty database, run `docker compose down -v`, then the
-last three commands.
 
 ## What's inside?
 

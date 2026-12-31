@@ -3,11 +3,13 @@
 Postgres schema, client and migrations, built with Drizzle.
 
 ```ts
-import { createDb } from "@repo/db/client";
+import { db } from "@repo/db/db";
 import { events } from "@repo/db/schema";
 
-const db = createDb(process.env.DATABASE_URL!);
+const latest = await db.select().from(events).limit(10);
 ```
+
+`db` connects to `DATABASE_URL`, which the app that imports it has to set.
 
 ## Changing the schema
 
