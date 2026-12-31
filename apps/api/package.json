@@ -13,10 +13,10 @@
   },
   "dependencies": {
     "@hono/node-server": "2.2.0",
+    "@repo/contract": "workspace:*",
     "@repo/db": "workspace:*",
     "drizzle-orm": "1.0.0-rc.6",
-    "hono": "5.0.7",
-    "zod": "4.6.7"
+    "hono": "5.0.7"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",

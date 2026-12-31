@@ -7,14 +7,16 @@ only has sign-in, and doesn't show any of that data yet.
 
 ## What's inside
 
-| Path                         | What it is                                                                    |
-| ---------------------------- | ----------------------------------------------------------------------------- |
-| `apps/web`                   | The dashboard, built with Next.js and Better Auth                             |
-| [`apps/api`](apps/api)       | A Hono API that my projects send events to, each service with its own key     |
-| [`apps/worker`](apps/worker) | Checks every minute whether sites are up, records incidents, deletes old data |
-| [`packages/db`](packages/db) | The Postgres schema, client and migrations, built with Drizzle                |
-| `packages/eslint-config`     | Shared ESLint config                                                          |
-| `packages/typescript-config` | Shared TypeScript config                                                      |
+| Path                                     | What it is                                                                    |
+| ---------------------------------------- | ----------------------------------------------------------------------------- |
+| `apps/web`                               | The dashboard, built with Next.js and Better Auth                             |
+| [`apps/api`](apps/api)                   | A Hono API that my projects send events to, each service with its own key     |
+| [`apps/worker`](apps/worker)             | Checks every minute whether sites are up, records incidents, deletes old data |
+| [`packages/db`](packages/db)             | The Postgres schema, client and migrations, built with Drizzle                |
+| [`packages/contract`](packages/contract) | The rules for an event, shared by the api and the SDK                         |
+| [`packages/sdk`](packages/sdk)           | What my projects install to send events. Not published yet                    |
+| `packages/eslint-config`                 | Shared ESLint config                                                          |
+| `packages/typescript-config`             | Shared TypeScript config                                                      |
 
 The apps don't call each other. They share one Postgres database.
 
@@ -55,6 +57,8 @@ soon as it starts, from whichever database its `DATABASE_URL` points to.
 | Format                            | `pnpm format`                                             |
 | Build everything                  | `pnpm build`                                              |
 | Connect a project and send events | [apps/api](apps/api/README.md#ingest-keys)                |
+| Send events from a project        | [packages/sdk](packages/sdk/README.md)                    |
+| Test the SDK                      | `pnpm --filter @yontemoon/observer test`                  |
 | Change the database schema        | [packages/db](packages/db/README.md#changing-the-schema)  |
 | Run a worker job by hand          | [apps/worker](apps/worker/README.md#jobs)                 |
 | Deploy the worker                 | [apps/worker](apps/worker/README.md#deploying-to-railway) |

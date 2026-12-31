@@ -26,7 +26,9 @@ The `/v1` routes need an `Authorization: Bearer <ingest key>` header.
 
 - `GET /health`: 200 if the API can reach the database, otherwise 503.
 - `GET /v1/whoami`: the project and service that the key belongs to.
-- `POST /v1/events`: saves a JSON array of 1 to 100 events, up to 1 MB.
+- `POST /v1/events`: saves a JSON array of 1 to 100 events, up to 1 MB. Projects
+  use the [SDK](../../packages/sdk) for this. The rules for an event are in
+  [packages/contract](../../packages/contract).
 
 ```sh
 curl http://localhost:3001/v1/events \
