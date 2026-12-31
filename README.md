@@ -1,6 +1,22 @@
 # Observer
 
-Collects events and uptime from my projects, and shows them in one dashboard.
+Collects events and uptime from my projects, to show them in one dashboard.
+
+So far it receives events, checks sites and records incidents. The dashboard
+only has sign-in, and doesn't show any of that data yet.
+
+## What's inside
+
+| Path                         | What it is                                                                    |
+| ---------------------------- | ----------------------------------------------------------------------------- |
+| `apps/web`                   | The dashboard, built with Next.js and Better Auth                             |
+| [`apps/api`](apps/api)       | A Hono API that my projects send events to, each service with its own key     |
+| [`apps/worker`](apps/worker) | Checks every minute whether sites are up, records incidents, deletes old data |
+| [`packages/db`](packages/db) | The Postgres schema, client and migrations, built with Drizzle                |
+| `packages/eslint-config`     | Shared ESLint config                                                          |
+| `packages/typescript-config` | Shared TypeScript config                                                      |
+
+The apps don't call each other. They share one Postgres database.
 
 ## Run it locally
 
@@ -20,150 +36,25 @@ pnpm --filter web dev
 Open http://localhost:3000 and create your account. Sign-up closes after the
 first one, so do this straight away on any public deployment.
 
-## What's inside?
-
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `web`: a [Next.js](https://nextjs.org/) app
-- `api`: a [Hono](https://hono.dev/) app on Node, on port 3001 in dev, that [receives events](apps/api/README.md)
-- `worker`: a Node app that [checks my sites and records outages](apps/worker/README.md)
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+To run the others, each in its own terminal:
 
 ```sh
-cd my-turborepo
-turbo build
+pnpm --filter api dev      # http://localhost:3001
+pnpm --filter worker dev
 ```
 
-Without global `turbo`, use your package manager:
+`pnpm dev` starts all three at once. The worker deletes old pings and events as
+soon as it starts, from whichever database its `DATABASE_URL` points to.
 
-```sh
-cd my-turborepo
-npx turbo build
-pnpm exec turbo build
-pnpm exec turbo build
-```
+## Common tasks
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo build --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo build --filter=web
-pnpm exec turbo build --filter=web
-pnpm exec turbo build --filter=web
-```
-
-### Develop
-
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+| Task                              | Command or guide                                          |
+| --------------------------------- | --------------------------------------------------------- |
+| Check types                       | `pnpm check-types`                                        |
+| Lint                              | `pnpm lint`                                               |
+| Format                            | `pnpm format`                                             |
+| Build everything                  | `pnpm build`                                              |
+| Connect a project and send events | [apps/api](apps/api/README.md#ingest-keys)                |
+| Change the database schema        | [packages/db](packages/db/README.md#changing-the-schema)  |
+| Run a worker job by hand          | [apps/worker](apps/worker/README.md#jobs)                 |
+| Deploy the worker                 | [apps/worker](apps/worker/README.md#deploying-to-railway) |
