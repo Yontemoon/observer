@@ -112,6 +112,9 @@ export const incidents = pgTable(
     title: text("title").notNull(),
     openedAt: timestamptz("opened_at").notNull().defaultNow(),
     resolvedAt: timestamptz("resolved_at"),
+    /** Null until the alert is delivered, so one that failed can be sent again. */
+    downAlertedAt: timestamptz("down_alerted_at"),
+    recoveryAlertedAt: timestamptz("recovery_alerted_at"),
   },
   (t) => [
     uniqueIndex("incidents_one_open_per_service")
