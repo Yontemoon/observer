@@ -11,7 +11,9 @@
     "check-types": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@repo/db": "workspace:*",
     "@repo/ui": "workspace:*",
+    "better-auth": "1.7.32",
     "next": "16.3.8",
     "react": "19.2.8",
     "react-dom": "19.2.8"
