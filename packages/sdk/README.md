@@ -3,6 +3,10 @@
 Sends events and errors from a server to my observer. It has no dependencies
 and needs Node 20 or newer.
 
+```sh
+npm install @yontemoon/observer
+```
+
 ```ts
 import { createObserver } from "@yontemoon/observer";
 

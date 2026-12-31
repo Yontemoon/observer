@@ -2,8 +2,13 @@
   "name": "@yontemoon/observer",
   "version": "0.1.0",
   "description": "Sends events and errors from a server to my observer",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yontemoon/observer.git",
+    "directory": "packages/sdk"
+  },
   "type": "module",
-  "private": true,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -13,11 +18,15 @@
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=20"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "prepack": "rm -rf dist && pnpm build",
     "lint": "eslint . --max-warnings 0",
     "check-types": "tsc --noEmit",
     "test": "vitest run",
