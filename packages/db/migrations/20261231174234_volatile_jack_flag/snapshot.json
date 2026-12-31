@@ -1,0 +1,42 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "90f10026-903c-47df-bc82-af57edf56570",
+  "prevIds": [
+    "321b6628-e0d7-4df9-aafe-4b0b7b69a079"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "incidents",
+        "incidents_one_open_per_service"
+      ],
+      "writes": [
+        "s|idx|public.incidents_one_open_per_service",
+        "n|idx|public.incidents_one_open_per_service",
+        "e|idx|public.incidents_one_open_per_service",
+        "n|rel|public.incidents_one_open_per_service"
+      ],
+      "reads": [
+        "n|tbl|public.incidents",
+        "n|sch|public",
+        "n|col|public.incidents.service_id"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "e284ee46c8ce1801"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"incidents_one_open_per_service\"]",
+      "set": {
+        "where": "\"resolved_at\" is null"
+      }
+    }
+  ]
+}
