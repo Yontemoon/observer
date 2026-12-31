@@ -27,7 +27,6 @@ This Turborepo includes the following packages/apps:
 
 - `web`: a [Next.js](https://nextjs.org/) app
 - `api`: a [Hono](https://hono.dev/) app on Node, on port 3001 in dev, that [receives events](apps/api/README.md)
-- `@repo/ui`: a stub React component library for the `web` application
 - `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
 - `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
 
