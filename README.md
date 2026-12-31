@@ -10,6 +10,7 @@ You need Node 24 or newer and pnpm. The development database is on Railway: copy
 ```sh
 pnpm install
 cp packages/db/.env.example packages/db/.env   # then fill in DATABASE_URL
+cp apps/api/.env.example apps/api/.env         # then fill in DATABASE_URL
 cp apps/web/.env.example apps/web/.env.local   # then fill in DATABASE_URL and BETTER_AUTH_SECRET
 pnpm --filter @repo/db db:migrate
 pnpm --filter web dev
@@ -25,7 +26,7 @@ This Turborepo includes the following packages/apps:
 ### Apps and Packages
 
 - `web`: a [Next.js](https://nextjs.org/) app
-- `api`: a [Hono](https://hono.dev/) app on Node, on port 3001 in dev (`pnpm --filter api dev`)
+- `api`: a [Hono](https://hono.dev/) app on Node, on port 3001 in dev, that [receives events](apps/api/README.md)
 - `@repo/ui`: a stub React component library for the `web` application
 - `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
 - `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
