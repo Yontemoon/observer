@@ -19,9 +19,6 @@ const SUCCESSES_TO_RESOLVE = 2;
 /** Older pings don't count, so a failure from before the worker was stopped isn't "in a row". */
 const STREAK_WINDOW_MS = 10 * MINUTE_MS;
 
-/** Stops a newly added webhook from announcing every past recovery. */
-const RECOVERY_ALERT_WINDOW_MS = DAY_MS;
-
 const CHECK_RESULTS_KEPT_DAYS = 30;
 const EVENTS_KEPT_DAYS = 90;
 
@@ -33,9 +30,7 @@ export {
   EVENTS_KEPT_DAYS,
   FAILURES_TO_OPEN,
   JOB_TIMEOUT_MS,
-  MINUTE_MS,
   MIN_CHECK_GAP_MS,
-  RECOVERY_ALERT_WINDOW_MS,
   REQUEST_TIMEOUT_MS,
   RETRY_MS,
   SECOND_MS,

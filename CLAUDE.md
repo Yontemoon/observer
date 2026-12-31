@@ -2,7 +2,7 @@
 
 ### Repo
 
-- `apps/web` is the Next.js dashboard, `apps/api` is the Hono API that receives events, `apps/worker` checks sites and sends alerts on a timer, and `packages/db` has the Drizzle schema and migrations.
+- `apps/web` is the Next.js dashboard, `apps/api` is the Hono API that receives events, `apps/worker` checks sites and records incidents on a timer, and `packages/db` has the Drizzle schema and migrations.
 - Before calling work done, run `pnpm check-types`, `pnpm lint` and `pnpm exec prettier --check` on the files you changed.
 - The development database is hosted on Railway, not local, so `db:migrate` changes a remote database. To change the schema, follow `packages/db/README.md`.
 
