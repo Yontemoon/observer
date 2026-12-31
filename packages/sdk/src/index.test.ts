@@ -1,6 +1,5 @@
-import assert from "node:assert/strict";
-import { afterEach, beforeEach, mock, test } from "node:test";
 import { batchSchema } from "@repo/contract/events";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import {
   FLUSH_INTERVAL_MS,
   MAX_BODY_BYTES,
@@ -33,36 +32,38 @@ beforeEach(() => {
   bodies = [];
   warnings = [];
   reply = accepted;
-  mock.timers.enable({ apis: ["setTimeout"] });
-  mock.method(console, "warn", (text: string) => warnings.push(text));
-  mock.method(globalThis, "fetch", async (_url: URL, init: RequestInit) => {
-    bodies.push(init.body as string);
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  vi.spyOn(console, "warn").mockImplementation((text: string) => {
+    warnings.push(text);
+  });
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) => {
+    bodies.push(init?.body as string);
     return reply();
   });
 });
 
 afterEach(() => {
-  mock.timers.reset();
-  mock.restoreAll();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 test("sends after the interval", async () => {
   create().event("user.signup", { plan: "free" });
-  mock.timers.tick(FLUSH_INTERVAL_MS - 1);
-  assert.equal(bodies.length, 0);
-  mock.timers.tick(1);
+  vi.advanceTimersByTime(FLUSH_INTERVAL_MS - 1);
+  expect(bodies.length).toBe(0);
+  vi.advanceTimersByTime(1);
   await settle();
-  assert.deepEqual(types(), [["user.signup"]]);
-  assert.deepEqual(batches()[0]?.[0]?.data, { plan: "free" });
+  expect(types()).toEqual([["user.signup"]]);
+  expect(batches()[0]?.[0]?.data).toEqual({ plan: "free" });
 });
 
 test("sends at 20 events without waiting", async () => {
   const observer = create();
   addMany(observer, 19);
-  assert.equal(bodies.length, 0);
+  expect(bodies.length).toBe(0);
   observer.event("last");
   await settle();
-  assert.equal(types()[0]?.length, 20);
+  expect(types()[0]?.length).toBe(20);
 });
 
 test("flush includes events added while another send is running", async () => {
@@ -72,7 +73,7 @@ test("flush includes events added while another send is running", async () => {
   observer.event("second");
   await observer.flush();
   await first;
-  assert.deepEqual(types(), [["first"], ["second"]]);
+  expect(types()).toEqual([["first"], ["second"]]);
 });
 
 test("retries with the same ids, and only when the timer fires", async () => {
@@ -82,15 +83,15 @@ test("retries with the same ids, and only when the timer fires", async () => {
   await observer.flush();
   addMany(observer, 30);
   await settle();
-  assert.equal(bodies.length, 1);
+  expect(bodies.length).toBe(1);
 
   reply = accepted;
-  mock.timers.tick(FLUSH_INTERVAL_MS * 2);
+  vi.advanceTimersByTime(FLUSH_INTERVAL_MS * 2);
   await settle();
   const [failed, retried] = batches();
-  assert.equal(retried?.length, 31);
-  assert.equal(retried?.[0]?.event_id, failed?.[0]?.event_id);
-  assert.equal(warnings.length, 1);
+  expect(retried?.length).toBe(31);
+  expect(retried?.[0]?.event_id).toBe(failed?.[0]?.event_id);
+  expect(warnings.length).toBe(1);
 });
 
 test("a network error never reaches the app", async () => {
@@ -100,7 +101,7 @@ test("a network error never reaches the app", async () => {
   await observer.flush();
   reply = accepted;
   await observer.flush();
-  assert.equal(bodies.length, 2);
+  expect(bodies.length).toBe(2);
 });
 
 test("doesn't retry what the api refuses", async () => {
@@ -109,8 +110,8 @@ test("doesn't retry what the api refuses", async () => {
   observer.event("first");
   await observer.flush();
   await observer.flush();
-  assert.equal(bodies.length, 1);
-  assert.match(warnings[0]!, /401 bad key/);
+  expect(bodies.length).toBe(1);
+  expect(warnings[0]!).toMatch(/401 bad key/);
 });
 
 test("drops the oldest events when the queue is full", async () => {
@@ -124,9 +125,9 @@ test("drops the oldest events when the queue is full", async () => {
   reply = accepted;
   await observer.flush();
   const sent = types().flat();
-  assert.equal(sent.length, MAX_QUEUED_EVENTS);
-  assert.equal(sent[0], "event.0");
-  assert.ok(types().every((batch) => batch.length <= 100));
+  expect(sent.length).toBe(MAX_QUEUED_EVENTS);
+  expect(sent[0]).toBe("event.0");
+  expect(Math.max(...types().map((batch) => batch.length))).toBe(100);
 });
 
 test("splits batches that would be over the size limit", async () => {
@@ -134,8 +135,9 @@ test("splits batches that would be over the size limit", async () => {
   const text = "é".repeat(150_000);
   for (let i = 0; i < 7; i += 1) observer.event("big", { text });
   await observer.flush();
-  assert.equal(types().flat().length, 7);
-  assert.ok(bodies.every((body) => Buffer.byteLength(body) <= MAX_BODY_BYTES));
+  expect(types().flat().length).toBe(7);
+  const largest = Math.max(...bodies.map((body) => Buffer.byteLength(body)));
+  expect(largest).toBeLessThanOrEqual(MAX_BODY_BYTES);
 });
 
 test("drops events the api would refuse and sends the rest", async () => {
@@ -157,12 +159,12 @@ test("drops events the api would refuse and sends the rest", async () => {
   observer.event("when", {}, { occurredAt: new Date(Number.NaN) });
   observer.event("when", {}, { occurredAt: new Date(8.64e15) });
   observer.event("huge", { text: "x".repeat(MAX_BODY_BYTES) });
-  assert.equal(warnings.length, 13);
+  expect(warnings.length).toBe(13);
 
   observer.event("good", {}, { message: "x".repeat(20_000) });
   await observer.flush();
-  assert.deepEqual(types(), [["good"]]);
-  assert.equal(batches()[0]?.[0]?.message?.length, 10_000);
+  expect(types()).toEqual([["good"]]);
+  expect(batches()[0]?.[0]?.message?.length).toBe(10_000);
 });
 
 test("keeps data as it was when the event happened", async () => {
@@ -171,7 +173,7 @@ test("keeps data as it was when the event happened", async () => {
   observer.event("job", data);
   data.step = 2;
   await observer.flush();
-  assert.deepEqual(batches()[0]?.[0]?.data, { step: 1 });
+  expect(batches()[0]?.[0]?.data).toEqual({ step: 1 });
 });
 
 test("describes anything that can be thrown", async () => {
@@ -185,17 +187,17 @@ test("describes anything that can be thrown", async () => {
   await observer.flush();
 
   const [first, second, third, fourth] = batches()[0]!;
-  assert.equal(first?.level, "error");
-  assert.equal(first?.message, "broke");
-  assert.equal(first?.data.name, "kept");
+  expect(first?.level).toBe("error");
+  expect(first?.message).toBe("broke");
+  expect(first?.data.name).toBe("kept");
   const { name, stack, cause } = first?.data.error as Record<string, string>;
-  assert.equal(name, "TypeError");
-  assert.match(stack!, /index\.test\.ts/);
-  assert.equal(cause, "Error: why");
-  assert.equal(second?.message, "text");
-  assert.equal(third?.message, "plain");
-  assert.deepEqual(third?.data.error, { message: "plain", code: 7 });
-  assert.equal(fourth?.message, "undefined");
+  expect(name).toBe("TypeError");
+  expect(stack!).toMatch(/index\.test\.ts/);
+  expect(cause).toBe("Error: why");
+  expect(second?.message).toBe("text");
+  expect(third?.message).toBe("plain");
+  expect(third?.data.error).toEqual({ message: "plain", code: 7 });
+  expect(fourth?.message).toBe("undefined");
 });
 
 test("does nothing without a key, and warns about bad settings", async () => {
@@ -203,12 +205,12 @@ test("does nothing without a key, and warns about bad settings", async () => {
   quiet.event("ignored");
   quiet.error(new Error("ignored"));
   await quiet.flush();
-  assert.equal(warnings.length, 0);
+  expect(warnings.length).toBe(0);
 
   createObserver({ url: undefined, key: "obs_key" }).event("ignored");
   createObserver({ url: "not a url", key: "obs_key" }).event("ignored");
   createObserver({ url: "http://api.test", key: "obs_\nsecret" }).event("no");
-  assert.equal(warnings.length, 3);
-  assert.ok(warnings.every((text) => !text.includes("secret")));
-  assert.equal(bodies.length, 0);
+  expect(warnings.length).toBe(3);
+  expect(warnings.join()).not.toContain("secret");
+  expect(bodies.length).toBe(0);
 });
