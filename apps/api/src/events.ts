@@ -1,8 +1,5 @@
 import { z } from "zod";
 
-export const MAX_EVENTS = 100;
-export const MAX_BODY_BYTES = 1024 * 1024;
-
 /**
  * Drops what Postgres can't store: null characters, and emoji cut in half by a
  * sender that shortened a message. Without this, one such string would make

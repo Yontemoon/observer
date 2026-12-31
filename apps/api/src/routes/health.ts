@@ -1,8 +1,7 @@
 import { sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { db } from "@repo/db/db";
-
-const HEALTH_TIMEOUT_MS = 3000;
+import { HEALTH_TIMEOUT_MS } from "../constants.js";
 
 const health = new Hono();
 

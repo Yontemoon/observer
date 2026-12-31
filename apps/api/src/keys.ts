@@ -1,6 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-
-const PREFIX_LENGTH = 12;
+import { KEY_PREFIX_LENGTH } from "./constants.js";
 
 /** A fast hash is enough here because keys are long and random, unlike passwords. */
 export function hashKey(key: string) {
@@ -10,5 +9,9 @@ export function hashKey(key: string) {
 /** The key itself is never stored, so show it to the user right away. */
 export function generateKey() {
   const key = `obs_${randomBytes(32).toString("base64url")}`;
-  return { key, prefix: key.slice(0, PREFIX_LENGTH), keyHash: hashKey(key) };
+  return {
+    key,
+    prefix: key.slice(0, KEY_PREFIX_LENGTH),
+    keyHash: hashKey(key),
+  };
 }

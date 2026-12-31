@@ -3,7 +3,8 @@ import { bodyLimit } from "hono/body-limit";
 import { db } from "@repo/db/db";
 import { events } from "@repo/db/schema";
 import { requireIngestKey } from "../auth.js";
-import { batchSchema, MAX_BODY_BYTES, MAX_EVENTS } from "../events.js";
+import { MAX_BODY_BYTES, MAX_EVENTS } from "../constants.js";
+import { batchSchema } from "../events.js";
 
 const eventRoutes = new Hono();
 
