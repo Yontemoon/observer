@@ -14,7 +14,7 @@ only has sign-in, and doesn't show any of that data yet.
 | [`apps/worker`](apps/worker)             | Checks every minute whether sites are up, records incidents, deletes old data |
 | [`packages/db`](packages/db)             | The Postgres schema, client and migrations, built with Drizzle                |
 | [`packages/contract`](packages/contract) | The rules for an event, shared by the api and the SDK                         |
-| [`packages/sdk`](packages/sdk)           | What my projects install to send events. Not published yet                    |
+| [`packages/sdk`](packages/sdk)           | What my projects install to send events, from npm                             |
 | `packages/eslint-config`                 | Shared ESLint config                                                          |
 | `packages/typescript-config`             | Shared TypeScript config                                                      |
 
